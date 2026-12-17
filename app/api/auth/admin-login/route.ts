@@ -38,10 +38,19 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'Invalid credentials' }, { status: 401 })
   }
 
+  const forwardedProto = request.headers
+    .get('x-forwarded-proto')
+    ?.split(',')[0]
+    ?.trim()
+    .toLowerCase()
+  const requestProto =
+    forwardedProto || new URL(request.url).protocol.replace(':', '').toLowerCase()
+  const isHttps = requestProto === 'https'
+
   const response = NextResponse.json({ ok: true })
   response.cookies.set(ADMIN_SESSION_COOKIE, createAdminSessionToken(), {
     httpOnly: true,
-    secure: true,
+    secure: isHttps,
     sameSite: 'lax',
     maxAge: ADMIN_SESSION_MAX_AGE,
     path: '/',
