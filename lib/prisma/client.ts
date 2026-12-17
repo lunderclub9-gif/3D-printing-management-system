@@ -38,7 +38,16 @@ function createPrismaClient() {
 
   if (isValidPostgresUrl(url)) {
     const schema = extractPgSchema(url)
-    const adapter = new PrismaPg({ connectionString: url }, schema ? { schema } : undefined)
+    const maxPool = Number(process.env.PG_POOL_MAX) || 4
+    const adapter = new PrismaPg(
+      {
+        connectionString: url,
+        max: maxPool,
+        idleTimeoutMillis: 15000,
+        connectionTimeoutMillis: 15000,
+      },
+      schema ? { schema } : undefined
+    )
     return new PrismaClient({ adapter })
   }
 
@@ -49,4 +58,4 @@ function createPrismaClient() {
 
 export const prisma: PrismaClient = globalForPrisma.prisma ?? createPrismaClient()
 
-if (process.env.NODE_ENV !== 'production') globalForPrisma.prisma = prisma
+globalForPrisma.prisma = prisma
