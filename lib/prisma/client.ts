@@ -13,6 +13,15 @@ function isValidPostgresUrl(url: string): boolean {
   return protocol === 'postgres:' || protocol === 'postgresql:'
 }
 
+function extractPgSchema(url: string): string | undefined {
+  try {
+    const schema = new URL(url).searchParams.get('schema')?.trim()
+    return schema || undefined
+  } catch {
+    return undefined
+  }
+}
+
 // No file: URL and no valid Postgres URL configured (e.g. deployed with no database
 // wired up yet) — fall back to a bundled read-only demo dataset, copied into Vercel's
 // writable /tmp so the site stays usable instead of 500ing on every request.
@@ -28,7 +37,8 @@ function createPrismaClient() {
   const url = process.env.DATABASE_URL ?? ''
 
   if (isValidPostgresUrl(url)) {
-    const adapter = new PrismaPg({ connectionString: url })
+    const schema = extractPgSchema(url)
+    const adapter = new PrismaPg({ connectionString: url }, schema ? { schema } : undefined)
     return new PrismaClient({ adapter })
   }
 
