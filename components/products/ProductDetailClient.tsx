@@ -285,7 +285,7 @@ export default function ProductDetailClient({ product, wilayas }: Props) {
   const waHref = `https://wa.me/${cleanWa}?text=${encodeURIComponent(whatsappText)}`
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-7xl overflow-x-clip px-4 py-8 sm:px-6 lg:px-8">
       {/* Breadcrumb */}
       <nav className="mb-6 flex flex-wrap items-center gap-2 text-xs text-zinc-400">
         <Link href="/" className="hover:text-white">
@@ -303,10 +303,10 @@ export default function ProductDetailClient({ product, wilayas }: Props) {
         <span className="font-medium text-zinc-200">{product.name}</span>
       </nav>
 
-      <div className="grid gap-10 lg:grid-cols-12">
+      <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
         {/* ── LEFT: GALLERY (PHOTOS + VIDEO) ───────────────────────── */}
-        <div className="lg:col-span-6">
-          <div className="sticky top-28 space-y-4">
+        <div className="min-w-0 lg:col-span-6">
+          <div className="space-y-4 lg:sticky lg:top-28">
             <div className="relative aspect-square overflow-hidden rounded-3xl border border-white/10 bg-[#111114]">
               {activeMediaType === 'video' && activeMediaUrl ? (
                 <video
@@ -316,7 +316,7 @@ export default function ProductDetailClient({ product, wilayas }: Props) {
                   muted
                   loop
                   playsInline
-                  className="h-full w-full object-cover"
+                  className="h-full w-full bg-black object-contain"
                 />
               ) : activeMediaUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
@@ -380,7 +380,7 @@ export default function ProductDetailClient({ product, wilayas }: Props) {
         </div>
 
         {/* ── RIGHT: DETAILS + VARIANTS + PACKS + EXPRESS COD FORM ─── */}
-        <div className="space-y-6 lg:col-span-6">
+        <div className="min-w-0 space-y-6 lg:col-span-6">
           <div>
             <div className="flex flex-wrap items-center gap-2.5">
               <span className="text-xs font-bold tracking-widest text-[#3B82F6] uppercase">
@@ -523,17 +523,15 @@ export default function ProductDetailClient({ product, wilayas }: Props) {
                         setSelectedPackId(pk.id)
                         setQuantity(1)
                       }}
-                      className={`relative flex items-center justify-between rounded-xl border p-3 text-left transition ${
+                      className={`relative flex items-center justify-between gap-3 rounded-xl border p-3 text-left transition ${
                         active
                           ? 'border-[#3B82F6] bg-blue-500/15'
                           : 'border-white/10 bg-[#09090B] hover:border-white/25'
                       }`}
                     >
-                      <div>
-                        <div className="flex items-center gap-1.5">
-                          <p className="text-xs font-bold text-white">
-                            {pk.label} ({pk.quantity} pcs)
-                          </p>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <p className="text-xs font-bold text-white">{pk.label}</p>
                           {pk.badge && (
                             <span className="rounded bg-[#EF4444] px-1.5 py-0.5 text-[10px] font-bold text-white">
                               {pk.badge}
@@ -546,7 +544,7 @@ export default function ProductDetailClient({ product, wilayas }: Props) {
                           </p>
                         )}
                       </div>
-                      <span className="text-sm font-extrabold text-white">
+                      <span className="shrink-0 text-sm font-extrabold whitespace-nowrap text-white">
                         {formatCurrency(packTotal)}
                       </span>
                     </button>
@@ -595,7 +593,7 @@ export default function ProductDetailClient({ product, wilayas }: Props) {
             </button>
           </div>
 
-          <div className="grid grid-cols-2 gap-2.5">
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
             <a
               href={waHref}
               target="_blank"
@@ -745,7 +743,7 @@ export default function ProductDetailClient({ product, wilayas }: Props) {
                 </div>
 
                 {/* Delivery mode */}
-                <div className="grid grid-cols-2 gap-2.5">
+                <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                   <button
                     type="button"
                     onClick={() => setDeliveryType('STOP_DESK')}

@@ -18,7 +18,7 @@ export default async function HomePage() {
   const heroPrice = heroProduct ? (heroProduct.salePrice ?? heroProduct.basePrice) : null
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#09090B] text-zinc-100">
+    <div className="flex min-h-screen flex-col overflow-x-clip bg-[#09090B] text-zinc-100">
       <Navbar />
 
       <main className="flex-1">
@@ -27,8 +27,8 @@ export default async function HomePage() {
           <div className="pointer-events-none absolute -top-40 left-1/4 h-96 w-96 rounded-full bg-[#3B82F6]/15 blur-3xl" />
           <div className="pointer-events-none absolute right-1/4 -bottom-40 h-96 w-96 rounded-full bg-[#EF4444]/10 blur-3xl" />
 
-          <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-12 sm:px-6 sm:py-16 lg:grid-cols-12 lg:px-8 lg:py-20">
-            <div className="lg:col-span-7">
+          <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-10 px-4 py-12 sm:px-6 sm:py-16 lg:grid-cols-12 lg:px-8 lg:py-20">
+            <div className="min-w-0 lg:col-span-7">
               <span className="inline-flex items-center gap-2 rounded-full border border-blue-500/30 bg-blue-500/10 px-3.5 py-1.5 text-xs font-semibold tracking-wider text-[#3B82F6] uppercase">
                 <Sparkles className="h-3.5 w-3.5" />
                 {settings.heroBadge}
@@ -76,7 +76,7 @@ export default async function HomePage() {
             </div>
 
             {/* Hero Featured Product Card */}
-            <div className="lg:col-span-5">
+            <div className="min-w-0 lg:col-span-5">
               <div className="overflow-hidden rounded-3xl border border-white/10 bg-[#111114] p-4 shadow-2xl">
                 <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-zinc-950">
                   {heroImg ? (
