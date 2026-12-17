@@ -9,7 +9,7 @@ export async function proxy(request: NextRequest) {
   const isAuthRoute =
     pathname === '/login' || pathname === '/register' || pathname === '/forgot-password'
   const isAdminRoute = pathname.startsWith('/admin')
-  const isAccountRoute = pathname.startsWith('/account') || pathname.startsWith('/checkout')
+  const isAccountRoute = pathname.startsWith('/account')
 
   const hasAdminSession = verifyAdminSessionToken(request.cookies.get(ADMIN_SESSION_COOKIE)?.value)
 
