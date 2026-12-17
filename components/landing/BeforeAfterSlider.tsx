@@ -70,7 +70,7 @@ export default function BeforeAfterSlider({
           if (e.key === 'ArrowLeft') setPercent((p) => Math.max(4, p - 4))
           if (e.key === 'ArrowRight') setPercent((p) => Math.min(96, p + 4))
         }}
-        className="relative aspect-[16/10] w-full cursor-ew-resize touch-none overflow-hidden rounded-2xl border border-white/10 bg-[#111114] select-none sm:aspect-[16/8]"
+        className="relative mx-auto aspect-[4/3] w-full max-w-4xl cursor-ew-resize touch-none overflow-hidden rounded-2xl border border-white/10 bg-[#0f1522] select-none"
       >
         {/* AFTER (Right / Full background) */}
         <div className="absolute inset-0">
@@ -89,7 +89,7 @@ export default function BeforeAfterSlider({
               </p>
             </div>
           )}
-          <span className="absolute right-4 bottom-4 rounded-lg border border-blue-500/40 bg-black/75 px-3 py-1.5 text-xs font-semibold text-blue-300 backdrop-blur">
+          <span className="pointer-events-none absolute top-3 right-3 rounded-full bg-[#3B82F6] px-3 py-1 text-xs font-extrabold tracking-wide text-white shadow">
             {afterLabel}
           </span>
         </div>
@@ -114,17 +114,17 @@ export default function BeforeAfterSlider({
               </p>
             </div>
           )}
-          <span className="absolute bottom-4 left-4 rounded-lg border border-white/15 bg-black/75 px-3 py-1.5 text-xs font-semibold text-zinc-200 backdrop-blur">
+          <span className="pointer-events-none absolute top-3 left-3 rounded-full bg-[#EF4444] px-3 py-1 text-xs font-extrabold tracking-wide text-white shadow">
             {beforeLabel}
           </span>
         </div>
 
         {/* Divider handle */}
         <div
-          className="pointer-events-none absolute top-0 bottom-0 z-10 w-0.5 bg-[#3B82F6] shadow-[0_0_14px_#3B82F6]"
+          className="pointer-events-none absolute top-0 bottom-0 z-10 w-0.5 bg-white shadow-[0_0_12px_rgba(0,0,0,0.6)]"
           style={{ left: `${percent}%` }}
         >
-          <div className="absolute top-1/2 left-1/2 flex h-10 w-10 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-white bg-[#3B82F6] text-white shadow-xl">
+          <div className="absolute top-1/2 left-1/2 flex h-10 w-10 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-white bg-[#0B0F19]/90 text-white shadow-xl">
             <MoveHorizontal className="h-5 w-5" />
           </div>
         </div>

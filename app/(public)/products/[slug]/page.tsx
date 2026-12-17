@@ -1,7 +1,12 @@
 import { notFound } from 'next/navigation'
 import { Star, MapPin } from 'lucide-react'
-import { getActiveWilayas, getStorefrontProductBySlug } from '@/lib/data/storefront'
+import {
+  getActiveWilayas,
+  getSiteSettings,
+  getStorefrontProductBySlug,
+} from '@/lib/data/storefront'
 import ProductDetailClient from '@/components/products/ProductDetailClient'
+import BeforeAfterSlider from '@/components/landing/BeforeAfterSlider'
 
 export const dynamic = 'force-dynamic'
 
@@ -18,16 +23,35 @@ export async function generateMetadata({ params }: Props) {
 
 export default async function ProductPage({ params }: Props) {
   const { slug } = await params
-  const [product, wilayas] = await Promise.all([
+  const [product, wilayas, settings] = await Promise.all([
     getStorefrontProductBySlug(slug),
     getActiveWilayas(),
+    getSiteSettings(),
   ])
 
   if (!product) notFound()
 
+  const showBeforeAfter =
+    Boolean(settings.beforeImageUrl && settings.afterImageUrl) &&
+    (settings.heroFeaturedProductId === product.id ||
+      (product.tags?.includes('avant-apres') ?? false))
+
   return (
     <div className="min-h-screen bg-[#09090B] text-zinc-100">
       <ProductDetailClient product={product} wilayas={wilayas} />
+
+      {showBeforeAfter && (
+        <div className="border-t border-white/[0.08]">
+          <BeforeAfterSlider
+            title={settings.compareTitle}
+            subtitle={settings.compareSubtitle}
+            beforeImageUrl={settings.beforeImageUrl}
+            beforeLabel={settings.beforeLabel}
+            afterImageUrl={settings.afterImageUrl}
+            afterLabel={settings.afterLabel}
+          />
+        </div>
+      )}
 
       {product.reviews.length > 0 && (
         <section className="mx-auto max-w-7xl border-t border-white/[0.08] px-4 py-12 sm:px-6 lg:px-8">
