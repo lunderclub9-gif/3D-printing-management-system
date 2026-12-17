@@ -1,6 +1,7 @@
 import 'dotenv/config'
 import { PrismaClient } from '../app/generated/prisma'
 import { PrismaBetterSqlite3 } from '@prisma/adapter-better-sqlite3'
+import { seedV2Data } from '../lib/prisma/seed-v2'
 
 const adapter = new PrismaBetterSqlite3({ url: process.env.DATABASE_URL! })
 const prisma = new PrismaClient({ adapter })
@@ -445,6 +446,9 @@ async function main() {
     },
   })
   console.log(`✓ 1 sample order`)
+
+  await seedV2Data(prisma)
+  console.log(`✓ V2 wilayas (58), CMS settings, FAQs, starter promo & reviews`)
 
   console.log('\n✅ Seed complete!')
 }

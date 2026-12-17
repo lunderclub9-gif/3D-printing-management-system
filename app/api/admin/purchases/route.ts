@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma/client'
 import type { NextRequest } from 'next/server'
 import type { PurchaseStatus } from '@/app/generated/prisma'
+import { requireAdmin } from '@/lib/auth/requireAdmin'
 
 interface PurchaseInput {
   itemName: string
@@ -15,6 +16,8 @@ interface PurchaseInput {
 }
 
 export async function GET() {
+  const auth = await requireAdmin()
+  if (!auth.ok) return auth.response
   try {
     const purchases = await prisma.purchase.findMany({
       include: { supplier: { select: { id: true, name: true } } },
@@ -28,6 +31,8 @@ export async function GET() {
 }
 
 export async function POST(request: NextRequest) {
+  const auth = await requireAdmin()
+  if (!auth.ok) return auth.response
   try {
     const body = await request.json()
     const rows: PurchaseInput[] | null = Array.isArray(body.purchases) ? body.purchases : null

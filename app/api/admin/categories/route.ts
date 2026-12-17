@@ -3,8 +3,11 @@ import { revalidateTag } from 'next/cache'
 import { prisma } from '@/lib/prisma/client'
 import { slugify } from '@/lib/utils/format'
 import type { NextRequest } from 'next/server'
+import { requireAdmin } from '@/lib/auth/requireAdmin'
 
 export async function GET() {
+  const auth = await requireAdmin()
+  if (!auth.ok) return auth.response
   try {
     const categories = await prisma.category.findMany({
       include: { _count: { select: { products: true } } },
@@ -18,6 +21,8 @@ export async function GET() {
 }
 
 export async function POST(request: NextRequest) {
+  const auth = await requireAdmin()
+  if (!auth.ok) return auth.response
   try {
     const body = await request.json()
     const { name, description, sortOrder } = body

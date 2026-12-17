@@ -33,7 +33,9 @@ interface Order {
   total: number
   createdAt: string | Date
   deletedAt: string | Date | null
-  user: { name: string | null; email: string }
+  user: { name: string | null; email: string } | null
+  customerName?: string | null
+  customerPhone?: string | null
   address: { city: string; province: string } | null
   _count: { items: number }
 }
@@ -81,8 +83,8 @@ export default function OrdersClient({
     const q = query.toLowerCase()
     return (
       o.orderNumber.toLowerCase().includes(q) ||
-      (o.user.name ?? '').toLowerCase().includes(q) ||
-      o.user.email.toLowerCase().includes(q)
+      (o.user?.name ?? o.customerName ?? '').toLowerCase().includes(q) ||
+      (o.user?.email ?? o.customerPhone ?? '').toLowerCase().includes(q)
     )
   })
   const {
@@ -270,7 +272,11 @@ export default function OrdersClient({
                     </Link>
                   </td>
                   <td className="px-6 py-4 text-sm font-medium text-slate-900">
-                    {order.user.name ?? order.user.email}
+                    {order.user?.name ??
+                      order.user?.email ??
+                      order.customerName ??
+                      order.customerPhone ??
+                      'Client COD'}
                   </td>
                   <td className="px-6 py-4 text-sm text-slate-600">
                     {order._count.items} item{order._count.items !== 1 ? 's' : ''}

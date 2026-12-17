@@ -1,49 +1,84 @@
 'use client'
 
 import Link from 'next/link'
-import Image from 'next/image'
-import { usePathname } from 'next/navigation'
+import { usePathname, useSearchParams } from 'next/navigation'
 import {
   LayoutDashboard,
-  Package,
   ShoppingBag,
-  ShoppingCart,
+  Box,
+  Package,
+  Truck,
+  Sliders,
   Layers,
   Printer,
+  Cpu,
+  ShoppingCart,
   Users,
   BarChart3,
   Settings,
   ChevronLeft,
   LogOut,
-  Cpu,
-  Zap,
+  Factory,
+  ExternalLink,
+  X,
 } from 'lucide-react'
 import { cn } from '@/lib/utils/cn'
 import { createClient } from '@/lib/supabase/client'
 import { useRouter } from 'next/navigation'
 
-const navItems = [
-  { href: '/admin/dashboard', icon: LayoutDashboard, label: 'Dashboard', section: 'main' },
-  { href: '/admin/products', icon: Package, label: 'Products', section: 'main' },
-  { href: '/admin/orders', icon: ShoppingBag, label: 'Orders', section: 'main' },
-  { href: '/admin/inventory', icon: Layers, label: 'Inventory', section: 'main' },
-  { href: '/admin/purchases', icon: ShoppingCart, label: 'Purchases', section: 'main' },
-  { href: '/admin/print-queue', icon: Printer, label: 'Print Queue', section: 'main' },
-  { href: '/admin/printers', icon: Zap, label: 'Printers', section: 'main' },
-  { href: '/admin/customers', icon: Users, label: 'Customers', section: 'main' },
-  { href: '/admin/reports', icon: BarChart3, label: 'Reports', section: 'main' },
-  { href: '/lab', icon: Cpu, label: 'AI Lab', section: 'phase3' },
-  { href: '/admin/settings', icon: Settings, label: 'Settings', section: 'main' },
+const ecommerceTabs = [
+  {
+    tab: 'overview',
+    href: '/admin/dashboard?tab=overview',
+    icon: LayoutDashboard,
+    label: "Vue d'ensemble",
+  },
+  { tab: 'orders', href: '/admin/dashboard?tab=orders', icon: ShoppingBag, label: 'Commandes COD' },
+  { tab: 'quotes', href: '/admin/dashboard?tab=quotes', icon: Box, label: 'Devis Sur Mesure' },
+  {
+    tab: 'products',
+    href: '/admin/dashboard?tab=products',
+    icon: Package,
+    label: 'Catalogue & Variantes',
+  },
+  {
+    tab: 'shipping',
+    href: '/admin/dashboard?tab=shipping',
+    icon: Truck,
+    label: '58 Wilayas & Promos',
+  },
+  { tab: 'cms', href: '/admin/dashboard?tab=cms', icon: Sliders, label: 'CMS & Pixels' },
+]
+
+const workshopLinks = [
+  { href: '/admin/orders', icon: ShoppingBag, label: 'Commandes (Classique)' },
+  { href: '/admin/products', icon: Package, label: 'Produits & Coûts' },
+  { href: '/admin/inventory', icon: Layers, label: 'Inventaire Filaments' },
+  { href: '/admin/production', icon: Factory, label: 'Production Atelier' },
+  { href: '/admin/print-queue', icon: Printer, label: "File d'impression" },
+  { href: '/admin/printers', icon: Cpu, label: 'Imprimantes 3D' },
+  { href: '/admin/purchases', icon: ShoppingCart, label: 'Achats Atelier' },
+  { href: '/admin/customers', icon: Users, label: 'Clients' },
+  { href: '/admin/reports', icon: BarChart3, label: 'Rapports & ROI' },
+  { href: '/admin/settings', icon: Settings, label: 'Paramètres & Sync' },
 ]
 
 interface AdminSidebarProps {
   collapsed?: boolean
   onToggle?: () => void
+  onCloseMobile?: () => void
 }
 
-export default function AdminSidebar({ collapsed = false, onToggle }: AdminSidebarProps) {
+export default function AdminSidebar({
+  collapsed = false,
+  onToggle,
+  onCloseMobile,
+}: AdminSidebarProps) {
   const pathname = usePathname()
+  const searchParams = useSearchParams()
   const router = useRouter()
+  const currentTab = searchParams.get('tab') ?? 'overview'
+  const isDashboard = pathname === '/admin/dashboard'
 
   const handleSignOut = async () => {
     if (process.env.NEXT_PUBLIC_SUPABASE_URL) {
@@ -57,80 +92,150 @@ export default function AdminSidebar({ collapsed = false, onToggle }: AdminSideb
   return (
     <aside
       className={cn(
-        'flex h-full flex-col bg-[#1A1A1A] transition-all duration-300',
-        collapsed ? 'w-16' : 'w-60'
+        'flex h-full flex-col border-r border-white/[0.08] bg-[#111114] text-zinc-200 transition-all duration-300',
+        collapsed ? 'w-16' : 'w-64'
       )}
     >
       {/* Logo */}
-      <div className="flex h-16 items-center justify-between border-b border-white/10 px-3">
+      <div className="flex h-16 items-center justify-between border-b border-white/[0.08] px-3">
         {!collapsed && (
-          <Link href="/admin/dashboard" className="flex items-center gap-2.5">
-            <Image src="/images/logo.svg" alt="KAI3D" width={36} height={36} priority />
-            <span className="text-lg font-bold text-white">
-              KAI<span className="text-[#6EC30B]">3D</span>
-            </span>
+          <Link
+            href="/admin/dashboard"
+            onClick={onCloseMobile}
+            className="flex items-center gap-2.5"
+          >
+            <div className="flex h-8 w-8 items-center justify-center rounded-xl border border-blue-500/40 bg-blue-500/15 text-[#3B82F6]">
+              <Box className="h-4 w-4" />
+            </div>
+            <div className="leading-none">
+              <span className="text-sm font-extrabold text-white">
+                LUNDER&apos;S <span className="text-[#3B82F6]">3D</span>
+              </span>
+              <span className="block text-[9px] font-bold tracking-widest text-zinc-400 uppercase">
+                ADMIN STUDIO
+              </span>
+            </div>
           </Link>
         )}
-        {collapsed && (
-          <Image
-            src="/images/logo.svg"
-            alt="KAI3D"
-            width={32}
-            height={32}
-            className="mx-auto"
-            priority
-          />
-        )}
-        <button
-          onClick={onToggle}
-          className={cn(
-            'rounded-lg p-1.5 text-slate-400 hover:bg-white/10 hover:text-white',
-            collapsed && 'mx-auto mt-1'
+
+        <div className="flex items-center gap-1">
+          {onCloseMobile && (
+            <button
+              type="button"
+              onClick={onCloseMobile}
+              className="rounded-lg p-1.5 text-zinc-400 hover:bg-white/10 hover:text-white lg:hidden"
+              aria-label="Fermer la navigation"
+            >
+              <X className="h-4 w-4" />
+            </button>
           )}
-        >
-          <ChevronLeft className={cn('h-4 w-4 transition-transform', collapsed && 'rotate-180')} />
-        </button>
+          {onToggle && (
+            <button
+              type="button"
+              onClick={onToggle}
+              className="hidden rounded-lg p-1.5 text-zinc-400 hover:bg-white/10 hover:text-white lg:block"
+              aria-label="Réduire la barre"
+            >
+              <ChevronLeft
+                className={cn('h-4 w-4 transition-transform', collapsed && 'rotate-180')}
+              />
+            </button>
+          )}
+        </div>
       </div>
 
       {/* Nav */}
-      <nav className="flex-1 overflow-y-auto py-4">
-        <ul className="flex flex-col gap-1 px-2">
-          {navItems.map(({ href, icon: Icon, label }) => {
-            const active = pathname === href || pathname.startsWith(href + '/')
-            return (
-              <li key={href}>
-                <Link
-                  href={href}
-                  title={collapsed ? label : undefined}
-                  className={cn(
-                    'flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors',
-                    active
-                      ? 'bg-[#6EC30B] text-white'
-                      : 'text-slate-400 hover:bg-white/10 hover:text-white',
-                    collapsed && 'justify-center px-2'
-                  )}
-                >
-                  <Icon className="h-5 w-5 shrink-0" />
-                  {!collapsed && label}
-                </Link>
-              </li>
-            )
-          })}
-        </ul>
+      <nav className="flex-1 space-y-5 overflow-y-auto px-2.5 py-4">
+        {/* Section 1: E-commerce */}
+        <div>
+          {!collapsed && (
+            <p className="mb-2 px-2.5 text-[10px] font-bold tracking-widest text-[#3B82F6] uppercase">
+              E-commerce (V2)
+            </p>
+          )}
+          <ul className="space-y-1">
+            {ecommerceTabs.map(({ tab, href, icon: Icon, label }) => {
+              const active = isDashboard && currentTab === tab
+              return (
+                <li key={tab}>
+                  <Link
+                    href={href}
+                    onClick={onCloseMobile}
+                    title={collapsed ? label : undefined}
+                    className={cn(
+                      'flex items-center gap-3 rounded-xl px-3 py-2 text-xs font-semibold transition-colors sm:text-sm',
+                      active
+                        ? 'bg-[#3B82F6] text-white shadow-sm shadow-blue-500/25'
+                        : 'text-zinc-400 hover:bg-white/[0.06] hover:text-white',
+                      collapsed && 'justify-center px-2'
+                    )}
+                  >
+                    <Icon className="h-4 w-4 shrink-0" />
+                    {!collapsed && <span className="truncate">{label}</span>}
+                  </Link>
+                </li>
+              )
+            })}
+          </ul>
+        </div>
+
+        {/* Section 2: Atelier & Production (preserved routes) */}
+        <div>
+          {!collapsed && (
+            <p className="mb-2 px-2.5 text-[10px] font-bold tracking-widest text-zinc-500 uppercase">
+              Atelier & Production
+            </p>
+          )}
+          <ul className="space-y-1">
+            {workshopLinks.map(({ href, icon: Icon, label }) => {
+              const active = pathname === href || pathname.startsWith(href + '/')
+              return (
+                <li key={href}>
+                  <Link
+                    href={href}
+                    onClick={onCloseMobile}
+                    title={collapsed ? label : undefined}
+                    className={cn(
+                      'flex items-center gap-3 rounded-xl px-3 py-2 text-xs font-medium transition-colors',
+                      active
+                        ? 'bg-white/15 text-white'
+                        : 'text-zinc-400 hover:bg-white/[0.06] hover:text-white',
+                      collapsed && 'justify-center px-2'
+                    )}
+                  >
+                    <Icon className="h-4 w-4 shrink-0" />
+                    {!collapsed && <span className="truncate">{label}</span>}
+                  </Link>
+                </li>
+              )
+            })}
+          </ul>
+        </div>
       </nav>
 
-      {/* Sign out */}
-      <div className="border-t border-white/10 p-2">
-        <button
-          onClick={handleSignOut}
+      {/* Footer actions */}
+      <div className="space-y-1 border-t border-white/[0.08] p-2.5">
+        <Link
+          href="/"
+          target="_blank"
           className={cn(
-            'flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-slate-400',
-            'transition-colors hover:bg-white/10 hover:text-red-400',
+            'flex items-center gap-3 rounded-xl px-3 py-2 text-xs font-medium text-zinc-400 hover:bg-white/[0.06] hover:text-white',
             collapsed && 'justify-center px-2'
           )}
         >
-          <LogOut className="h-5 w-5 shrink-0" />
-          {!collapsed && 'Sign Out'}
+          <ExternalLink className="h-4 w-4 shrink-0" />
+          {!collapsed && 'Voir la boutique'}
+        </Link>
+        <button
+          type="button"
+          onClick={handleSignOut}
+          className={cn(
+            'flex w-full items-center gap-3 rounded-xl px-3 py-2 text-xs font-medium text-zinc-400 hover:bg-red-500/10 hover:text-[#EF4444]',
+            collapsed && 'justify-center px-2'
+          )}
+        >
+          <LogOut className="h-4 w-4 shrink-0" />
+          {!collapsed && 'Déconnexion'}
         </button>
       </div>
     </aside>

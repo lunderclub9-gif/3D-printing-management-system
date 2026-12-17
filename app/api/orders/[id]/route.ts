@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma/client'
 import { calculateOrderElectricityFee } from '@/lib/utils/cost'
+import { requireAdmin } from '@/lib/auth/requireAdmin'
 import type { NextRequest } from 'next/server'
 
 interface OrderItemInput {
@@ -11,6 +12,8 @@ interface OrderItemInput {
 type Params = { params: Promise<{ id: string }> }
 
 export async function GET(_req: NextRequest, { params }: Params) {
+  const auth = await requireAdmin()
+  if (!auth.ok) return auth.response
   try {
     const { id } = await params
     const order = await prisma.order.findUnique({
@@ -43,6 +46,8 @@ export async function GET(_req: NextRequest, { params }: Params) {
 // Admin-only soft delete — only allowed once an order is cancelled. Hidden from
 // the Orders list unless "Show deleted orders" is enabled in Settings.
 export async function DELETE(_req: NextRequest, { params }: Params) {
+  const auth = await requireAdmin()
+  if (!auth.ok) return auth.response
   try {
     const { id } = await params
     const order = await prisma.order.findUnique({ where: { id }, select: { status: true } })
@@ -63,6 +68,8 @@ export async function DELETE(_req: NextRequest, { params }: Params) {
 // number on an order that hasn't shipped yet. Status changes go through
 // /api/orders/[id]/status instead.
 export async function PATCH(request: NextRequest, { params }: Params) {
+  const auth = await requireAdmin()
+  if (!auth.ok) return auth.response
   try {
     const { id } = await params
     const body = await request.json()

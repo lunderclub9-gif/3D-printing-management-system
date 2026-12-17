@@ -2,6 +2,7 @@ import { PrismaClient } from '@/app/generated/prisma'
 import { PrismaBetterSqlite3 } from '@prisma/adapter-better-sqlite3'
 import { PrismaPg } from '@prisma/adapter-pg'
 import fs from 'node:fs'
+import os from 'node:os'
 import path from 'node:path'
 
 const globalForPrisma = globalThis as unknown as { prisma: PrismaClient }
@@ -16,7 +17,7 @@ function isValidPostgresUrl(url: string): boolean {
 // wired up yet) — fall back to a bundled read-only demo dataset, copied into Vercel's
 // writable /tmp so the site stays usable instead of 500ing on every request.
 function resolveDemoSqliteUrl(): string {
-  const demoPath = path.join('/tmp', 'kai3d-demo.db')
+  const demoPath = path.join(os.tmpdir(), 'kai3d-demo.db')
   if (!fs.existsSync(demoPath)) {
     fs.copyFileSync(path.join(process.cwd(), 'data', 'demo-seed.db'), demoPath)
   }

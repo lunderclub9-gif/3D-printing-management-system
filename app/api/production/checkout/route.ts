@@ -2,8 +2,11 @@ import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma/client'
 import { getAvailableQtyFor, getAvailableQtyForLog } from '@/lib/data/production'
 import type { NextRequest } from 'next/server'
+import { requireAdmin } from '@/lib/auth/requireAdmin'
 
 export async function GET(request: NextRequest) {
+  const auth = await requireAdmin()
+  if (!auth.ok) return auth.response
   try {
     const { searchParams } = new URL(request.url)
     const page = parseInt(searchParams.get('page') ?? '1')
@@ -27,6 +30,8 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
+  const auth = await requireAdmin()
+  if (!auth.ok) return auth.response
   try {
     const body = await request.json()
     const {

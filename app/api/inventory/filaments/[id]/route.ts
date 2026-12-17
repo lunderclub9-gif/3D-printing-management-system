@@ -1,10 +1,13 @@
 import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma/client'
 import type { NextRequest } from 'next/server'
+import { requireAdmin } from '@/lib/auth/requireAdmin'
 
 type Params = { params: Promise<{ id: string }> }
 
 export async function GET(_req: NextRequest, { params }: Params) {
+  const auth = await requireAdmin()
+  if (!auth.ok) return auth.response
   try {
     const { id } = await params
     const filament = await prisma.filament.findUnique({
@@ -28,6 +31,8 @@ export async function GET(_req: NextRequest, { params }: Params) {
 }
 
 export async function PATCH(request: NextRequest, { params }: Params) {
+  const auth = await requireAdmin()
+  if (!auth.ok) return auth.response
   try {
     const { id } = await params
     const body = await request.json()
@@ -72,6 +77,8 @@ export async function PATCH(request: NextRequest, { params }: Params) {
 }
 
 export async function DELETE(_req: NextRequest, { params }: Params) {
+  const auth = await requireAdmin()
+  if (!auth.ok) return auth.response
   try {
     const { id } = await params
     await prisma.filament.update({

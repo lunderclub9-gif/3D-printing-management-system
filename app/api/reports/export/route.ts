@@ -1,8 +1,11 @@
 import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma/client'
+import { requireAdmin } from '@/lib/auth/requireAdmin'
 import type { NextRequest } from 'next/server'
 
 export async function GET(request: NextRequest) {
+  const auth = await requireAdmin()
+  if (!auth.ok) return auth.response
   try {
     const { searchParams } = new URL(request.url)
     const format = searchParams.get('format') ?? 'csv'
@@ -39,8 +42,8 @@ export async function GET(request: NextRequest) {
       const rows = orders.map((o) => [
         o.orderNumber,
         o.createdAt.toISOString().split('T')[0],
-        o.user.name ?? '',
-        o.user.email,
+        o.user?.name ?? o.customerName ?? '',
+        o.user?.email ?? o.customerPhone ?? '',
         String(o._count.items),
         String(Number(o.subtotal)),
         String(Number(o.shippingFee)),

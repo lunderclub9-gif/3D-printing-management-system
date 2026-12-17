@@ -1,12 +1,13 @@
 import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma/client'
+import { requireAdmin } from '@/lib/auth/requireAdmin'
 import type { NextRequest } from 'next/server'
 
 type Params = { params: Promise<{ id: string }> }
 
-// Admin-only (called from the admin order detail page) — no Supabase auth gate,
-// consistent with the other /api/admin/* routes in this app.
 export async function POST(request: NextRequest, { params }: Params) {
+  const auth = await requireAdmin()
+  if (!auth.ok) return auth.response
   try {
     const { id } = await params
     const body = await request.json()

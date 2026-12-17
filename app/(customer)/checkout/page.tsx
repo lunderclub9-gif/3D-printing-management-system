@@ -1,18 +1,22 @@
 import { Suspense } from 'react'
+import { getActiveWilayas } from '@/lib/data/storefront'
 import CheckoutForm from './CheckoutForm'
 
-export const metadata = { title: 'Checkout | Kai3D' }
+export const dynamic = 'force-dynamic'
+export const metadata = { title: 'Commande COD' }
 
-export default function CheckoutPage() {
+export default async function CheckoutPage() {
+  const wilayas = await getActiveWilayas()
+
   return (
     <Suspense
       fallback={
-        <div className="flex min-h-screen items-center justify-center text-slate-400">
-          Loading...
+        <div className="flex min-h-[60vh] items-center justify-center text-sm text-zinc-400">
+          Chargement du checkout...
         </div>
       }
     >
-      <CheckoutForm />
+      <CheckoutForm wilayas={wilayas} />
     </Suspense>
   )
 }

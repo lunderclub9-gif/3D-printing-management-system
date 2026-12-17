@@ -3,6 +3,7 @@ import { join } from 'path'
 import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma/client'
 import { mergeBackup, removeBackup, upsertBackup, type BackupData } from '@/lib/prisma/backup'
+import { requireAdmin } from '@/lib/auth/requireAdmin'
 
 async function loadSampleData(): Promise<{ meta: unknown; data: BackupData }> {
   const raw = await readFile(join(process.cwd(), 'data', 'sample-data.json'), 'utf-8')
@@ -18,6 +19,8 @@ async function isEnabled(data: BackupData) {
 }
 
 export async function GET() {
+  const auth = await requireAdmin()
+  if (!auth.ok) return auth.response
   try {
     const { meta, data } = await loadSampleData()
     const enabled = await isEnabled(data)
@@ -29,6 +32,8 @@ export async function GET() {
 }
 
 export async function POST() {
+  const auth = await requireAdmin()
+  if (!auth.ok) return auth.response
   try {
     const { data } = await loadSampleData()
     const counts = await mergeBackup(prisma, data)
@@ -43,6 +48,8 @@ export async function POST() {
 // added and existing sample rows are updated to match the current JSON (e.g.
 // after editing prices or adding filament colors). Never deletes anything.
 export async function PATCH() {
+  const auth = await requireAdmin()
+  if (!auth.ok) return auth.response
   try {
     const { data } = await loadSampleData()
     const counts = await upsertBackup(prisma, data)
@@ -54,6 +61,8 @@ export async function PATCH() {
 }
 
 export async function DELETE() {
+  const auth = await requireAdmin()
+  if (!auth.ok) return auth.response
   try {
     const { data } = await loadSampleData()
     const { counts, blocked } = await removeBackup(prisma, data)

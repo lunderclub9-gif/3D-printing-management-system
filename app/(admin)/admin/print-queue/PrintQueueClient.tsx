@@ -39,7 +39,8 @@ interface PrintJob {
   printer: { id: string; name: string } | null
   order: {
     orderNumber: string
-    user: { name: string | null; email: string }
+    user: { name: string | null; email: string } | null
+    customerName?: string | null
     items: Array<{ product: { name: string } }>
   }
 }
@@ -128,7 +129,11 @@ export default function PrintQueueClient({ initialJobs, printers }: Props) {
         <div className="flex flex-col gap-4">
           {jobs.map((job) => {
             const productNames = job.order.items.map((i) => i.product.name).join(', ')
-            const customerName = job.order.user.name ?? job.order.user.email
+            const customerName =
+              job.order.user?.name ??
+              job.order.user?.email ??
+              job.order.customerName ??
+              'Client COD'
             return (
               <Card key={job.id} className="flex flex-col gap-4 sm:flex-row sm:items-center">
                 <div className="min-w-0 flex-1">

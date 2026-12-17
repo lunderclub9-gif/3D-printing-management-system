@@ -1,7 +1,10 @@
 import { NextResponse } from 'next/server'
 import { isSupabaseSyncConfigured, getSupabaseSyncClient } from '@/lib/prisma/supabaseSync'
+import { requireAdmin } from '@/lib/auth/requireAdmin'
 
 export async function GET() {
+  const auth = await requireAdmin()
+  if (!auth.ok) return auth.response
   if (!isSupabaseSyncConfigured()) {
     return NextResponse.json({ data: { configured: false, connected: false } })
   }

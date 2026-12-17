@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma/client'
 import { generateOrderNumber } from '@/lib/utils/format'
 import type { NextRequest } from 'next/server'
+import { requireAdmin } from '@/lib/auth/requireAdmin'
 
 interface OrderItemInput {
   productId: string
@@ -9,6 +10,8 @@ interface OrderItemInput {
 }
 
 export async function POST(request: NextRequest) {
+  const auth = await requireAdmin()
+  if (!auth.ok) return auth.response
   try {
     const body = await request.json()
     const { customerId, items, shippingFee, discount, notes, status } = body as {

@@ -2,9 +2,12 @@ import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma/client'
 import { getSupabaseSyncClient } from '@/lib/prisma/supabaseSync'
 import { syncBackup } from '@/lib/prisma/backup'
+import { requireAdmin } from '@/lib/auth/requireAdmin'
 
 // Overwrites Supabase with the current local (or whatever DATABASE_URL points to) data.
 export async function POST() {
+  const auth = await requireAdmin()
+  if (!auth.ok) return auth.response
   try {
     const supabase = getSupabaseSyncClient()
     const counts = await syncBackup(prisma, supabase)

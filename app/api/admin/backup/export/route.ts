@@ -1,8 +1,11 @@
 import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma/client'
 import { exportBackup } from '@/lib/prisma/backup'
+import { requireAdmin } from '@/lib/auth/requireAdmin'
 
 export async function GET() {
+  const auth = await requireAdmin()
+  if (!auth.ok) return auth.response
   try {
     const data = await exportBackup(prisma)
     const source = (process.env.DATABASE_URL ?? '').startsWith('file:') ? 'sqlite' : 'postgres'

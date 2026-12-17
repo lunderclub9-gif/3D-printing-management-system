@@ -54,6 +54,7 @@ prisma/*.db-shm
 
 # locally-uploaded product images (no cloud storage configured)
 /public/uploads/
+/storage/
 
 # auto-start dev server logs
 /logs/

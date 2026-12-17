@@ -3,30 +3,31 @@
 @theme inline {
   --font-sans: var(--font-jakarta);
 
-  /* ── KAI3D Brand Colors ─────────────────────────────────────── */
-  --color-primary: #6ec30b;
-  --color-primary-dark: #5aaa09;
-  --color-primary-light: #dcfab5;
-  --color-kai-dark: #1a1a1a;
-  --color-kai-surface: #1e293b;
+  /* ── LUNDER'S 3D STUDIO Dark Palette ───────────────────────── */
+  --color-primary: #3b82f6;
+  --color-primary-dark: #2563eb;
+  --color-primary-light: #93c5fd;
+  --color-studio-bg: #09090b;
+  --color-studio-card: #111114;
+  --color-studio-danger: #ef4444;
 
-  /* ── Remap Tailwind orange → brand green (no component changes needed) */
-  --color-orange-50: #f2fde8;
-  --color-orange-100: #dcfab5;
-  --color-orange-200: #bcf07a;
-  --color-orange-300: #94e04a;
-  --color-orange-400: #7ed31c;
-  --color-orange-500: #6ec30b;
-  --color-orange-600: #5aaa09;
-  --color-orange-700: #478008;
-  --color-orange-800: #366006;
-  --color-orange-900: #254305;
-  --color-orange-950: #142803;
+  /* ── Keep legacy orange utility tokens mapped cleanly ───────── */
+  --color-orange-50: #eff6ff;
+  --color-orange-100: #dbeafe;
+  --color-orange-200: #bfdbfe;
+  --color-orange-300: #93c5fd;
+  --color-orange-400: #60a5fa;
+  --color-orange-500: #3b82f6;
+  --color-orange-600: #2563eb;
+  --color-orange-700: #1d4ed8;
+  --color-orange-800: #1e40af;
+  --color-orange-900: #1e3a8a;
+  --color-orange-950: #172554;
 }
 
 :root {
-  --background: #ffffff;
-  --foreground: #0f172a;
+  --background: #09090b;
+  --foreground: #fafafa;
 }
 
 body {
@@ -37,18 +38,17 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #f1f5f9;
+  background: #09090b;
 }
 ::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
+  background: #27272a;
   border-radius: 3px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
+  background: #3f3f46;
 }

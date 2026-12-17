@@ -129,6 +129,11 @@ model Product {
   salePrice     Decimal?
   sku           String   @unique
   stockQuantity Int      @default(0)
+  stockStatus   String   @default("IN_STOCK")
+  badge         String?
+  videoUrl      String?
+  isNewArrival  Boolean  @default(false)
+  isBestSeller  Boolean  @default(false)
   isActive      Boolean  @default(true)
   isFeatured    Boolean  @default(false)
   weight        Float?
@@ -137,13 +142,17 @@ model Product {
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
 
-  category   Category       @relation(fields: [categoryId], references: [id])
-  images     ProductImage[]
-  orderItems OrderItem[]
-  reviews    Review[]
-  wishlist   WishlistItem[]
-  cartItems  CartItem[]
-  costConfig CostConfig?
+  category          Category              @relation(fields: [categoryId], references: [id])
+  images            ProductImage[]
+  variantGroups     ProductVariantGroup[]
+  packs             ProductPack[]
+  crossSells        ProductCrossSell[]    @relation("CrossSellSource")
+  crossSellTargetOf ProductCrossSell[]    @relation("CrossSellTarget")
+  orderItems        OrderItem[]
+  reviews           Review[]
+  wishlist          WishlistItem[]
+  cartItems         CartItem[]
+  costConfig        CostConfig?
 
   @@index([categoryId])
   @@map("products")
@@ -215,24 +224,34 @@ model WishlistItem {
 // ─── ORDERS ───────────────────────────────────────────────────────────────────
 
 model Order {
-  id             String      @id @default(cuid())
-  orderNumber    String      @unique
-  userId         String
-  addressId      String?
-  status         OrderStatus @default(PENDING)
-  subtotal       Decimal
-  shippingFee    Decimal     @default(0)
-  electricityFee Decimal     @default(0)
-  discount       Decimal     @default(0)
-  total          Decimal
-  notes          String?
-  trackingNumber String?
+  id              String      @id @default(cuid())
+  orderNumber     String      @unique
+  userId          String?
+  addressId       String?
+  customerName    String?
+  customerPhone   String?
+  wilayaCode      Int?
+  wilayaName      String?
+  commune         String?
+  addressLine     String?
+  deliveryType    String      @default("HOME")
+  promoCode       String?
+  source          String      @default("STOREFRONT")
+  internalNote    String?
+  status          OrderStatus @default(PENDING)
+  subtotal        Decimal
+  shippingFee     Decimal     @default(0)
+  electricityFee  Decimal     @default(0)
+  discount        Decimal     @default(0)
+  total           Decimal
+  notes           String?
+  trackingNumber  String?
   printedPhotoUrl String?
-  deletedAt      DateTime?
-  createdAt      DateTime    @default(now())
-  updatedAt      DateTime    @updatedAt
+  deletedAt       DateTime?
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
 
-  user       User             @relation(fields: [userId], references: [id])
+  user       User?            @relation(fields: [userId], references: [id])
   address    Address?         @relation(fields: [addressId], references: [id])
   items      OrderItem[]
   quotation  Quotation?
@@ -241,18 +260,22 @@ model Order {
   statusLogs OrderStatusLog[]
 
   @@index([userId])
+  @@index([customerPhone])
   @@index([status])
   @@index([createdAt])
   @@map("orders")
 }
 
 model OrderItem {
-  id         String  @id @default(cuid())
-  orderId    String
-  productId  String
-  quantity   Int
-  unitPrice  Decimal
-  totalPrice Decimal
+  id                  String  @id @default(cuid())
+  orderId             String
+  productId           String
+  quantity            Int
+  unitPrice           Decimal
+  totalPrice          Decimal
+  selectedVariants    String?
+  packLabel           String?
+  productNameSnapshot String?
 
   order   Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
   product Product @relation(fields: [productId], references: [id])
@@ -542,17 +565,21 @@ model ProductionCheckout {
 // ─── REVIEWS ──────────────────────────────────────────────────────────────────
 
 model Review {
-  id         String   @id @default(cuid())
-  productId  String
-  userId     String
-  rating     Int
-  title      String?
-  body       String?
-  isApproved Boolean  @default(false)
-  createdAt  DateTime @default(now())
+  id             String   @id @default(cuid())
+  productId      String?
+  userId         String?
+  authorName     String?
+  wilayaName     String?
+  photoUrl       String?
+  rating         Int
+  title          String?
+  body           String?
+  isApproved     Boolean  @default(false)
+  isFeaturedHome Boolean  @default(false)
+  createdAt      DateTime @default(now())
 
-  product Product       @relation(fields: [productId], references: [id], onDelete: Cascade)
-  user    User          @relation(fields: [userId], references: [id])
+  product Product?      @relation(fields: [productId], references: [id], onDelete: Cascade)
+  user    User?         @relation(fields: [userId], references: [id])
   replies ReviewReply[]
 
   @@unique([productId, userId])
@@ -569,4 +596,164 @@ model ReviewReply {
   review Review @relation(fields: [reviewId], references: [id], onDelete: Cascade)
 
   @@map("review_replies")
+}
+
+// ─── V2 E-COMMERCE & CMS EXTENSIONS ───────────────────────────────────────────
+
+model ProductVariantGroup {
+  id         String  @id @default(cuid())
+  productId  String
+  name       String
+  type       String  @default("SELECT")
+  sortOrder  Int     @default(0)
+  isRequired Boolean @default(true)
+
+  product Product                @relation(fields: [productId], references: [id], onDelete: Cascade)
+  options ProductVariantOption[]
+
+  @@index([productId])
+  @@map("product_variant_groups")
+}
+
+model ProductVariantOption {
+  id          String  @id @default(cuid())
+  groupId     String
+  label       String
+  colorHex    String?
+  imageUrl    String?
+  priceDelta  Decimal @default(0)
+  stockStatus String  @default("IN_STOCK")
+  sortOrder   Int     @default(0)
+
+  group ProductVariantGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+
+  @@index([groupId])
+  @@map("product_variant_options")
+}
+
+model ProductPack {
+  id        String  @id @default(cuid())
+  productId String
+  label     String
+  quantity  Int
+  packPrice Decimal
+  badge     String?
+  sortOrder Int     @default(0)
+  isActive  Boolean @default(true)
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([productId])
+  @@map("product_packs")
+}
+
+model ProductCrossSell {
+  id               String @id @default(cuid())
+  productId        String
+  relatedProductId String
+  sortOrder        Int    @default(0)
+
+  product        Product @relation("CrossSellSource", fields: [productId], references: [id], onDelete: Cascade)
+  relatedProduct Product @relation("CrossSellTarget", fields: [relatedProductId], references: [id], onDelete: Cascade)
+
+  @@unique([productId, relatedProductId])
+  @@map("product_cross_sells")
+}
+
+model WilayaTariff {
+  id                    String   @id @default(cuid())
+  code                  Int      @unique
+  nameFr                String
+  nameAr                String?
+  stopDeskFee           Decimal
+  homeDeliveryFee       Decimal
+  freeShippingThreshold Decimal?
+  isActive              Boolean  @default(true)
+  updatedAt             DateTime @updatedAt
+
+  @@map("wilaya_tariffs")
+}
+
+model PromoCode {
+  id             String    @id @default(cuid())
+  code           String    @unique
+  discountType   String    @default("PERCENT")
+  discountValue  Decimal
+  minOrderAmount Decimal?
+  maxUses        Int?
+  usedCount      Int       @default(0)
+  expiresAt      DateTime?
+  isActive       Boolean   @default(true)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@map("promo_codes")
+}
+
+model CustomQuote {
+  id              String   @id @default(cuid())
+  quoteCode       String   @unique
+  customerName    String
+  customerPhone   String
+  wilayaCode      Int?
+  wilayaName      String?
+  commune         String?
+  fileName        String
+  fileUrl         String
+  fileFormat      String
+  fileSizeBytes   Int
+  material        String   @default("PLA")
+  color           String?
+  infillPercent   Int      @default(20)
+  finish          String?
+  dimensionsNotes String?
+  estimatedPrice  Decimal?
+  quotedPrice     Decimal?
+  status          String   @default("NEW")
+  adminNotes      String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([status])
+  @@index([createdAt])
+  @@map("custom_quotes")
+}
+
+model Faq {
+  id        String   @id @default(cuid())
+  question  String
+  answer    String
+  sortOrder Int      @default(0)
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("faqs")
+}
+
+model SiteSettings {
+  id                    String   @id @default("default")
+  announcementText      String   @default("Livraison 58 Wilayas · Paiement à la livraison (COD)")
+  announcementEnabled   Boolean  @default(true)
+  heroBadge             String   @default("IMPRESSION 3D HAUTE PRÉCISION · ALGÉRIE")
+  heroTitle             String   @default("LUNDER'S 3D STUDIO")
+  heroSubtitle          String   @default("Décoration gaming, accessoires sur mesure et pièces 3D haute qualité imprimées en Algérie. Paiement à la livraison dans les 58 wilayas.")
+  heroCtaLabel          String   @default("Découvrir la boutique")
+  heroCtaHref           String   @default("/products")
+  heroImageUrl          String?
+  heroFeaturedProductId String?
+  compareTitle          String   @default("De votre idée brute à la pièce finie")
+  compareSubtitle       String   @default("Comparatif réel entre modèle 3D brut et impression finale PLA/PETG haute résolution.")
+  beforeImageUrl        String?
+  beforeLabel           String   @default("Modèle 3D / Prototype brut")
+  afterImageUrl         String?
+  afterLabel            String   @default("Impression finale Lunder's")
+  whatsappNumber        String   @default("213791542762")
+  instagramUrl          String   @default("https://instagram.com/lunders3dstudio")
+  tiktokUrl             String   @default("https://tiktok.com/@lunders3dstudio")
+  metaPixelId           String?
+  tiktokPixelId         String?
+  updatedAt             DateTime @updatedAt
+
+  @@map("site_settings")
 }

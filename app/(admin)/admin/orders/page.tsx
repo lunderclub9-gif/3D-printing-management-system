@@ -85,6 +85,8 @@ export default async function AdminOrdersPage() {
             createdAt: o.createdAt,
             deletedAt: o.deletedAt,
             user: o.user,
+            customerName: o.customerName,
+            customerPhone: o.customerPhone,
             address: o.address,
             _count: o._count,
           }))}

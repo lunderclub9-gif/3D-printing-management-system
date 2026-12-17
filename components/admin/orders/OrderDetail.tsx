@@ -84,7 +84,12 @@ interface Order {
   printedPhotoUrl: string | null
   createdAt: string | Date
   deletedAt: string | Date | null
-  user: { id: string; name: string | null; email: string; phone: string | null }
+  user: { id: string; name: string | null; email: string; phone: string | null } | null
+  customerName?: string | null
+  customerPhone?: string | null
+  wilayaName?: string | null
+  commune?: string | null
+  deliveryType?: string | null
   address: {
     firstName: string
     lastName: string
@@ -319,9 +324,20 @@ export default function OrderDetail({
               </CardTitle>
             </CardHeader>
             <div className="space-y-1 text-sm text-slate-600">
-              <p className="font-medium text-slate-900">{order.user.name ?? 'N/A'}</p>
-              <p>{order.user.email}</p>
-              {order.user.phone && <p>{order.user.phone}</p>}
+              <p className="font-medium text-slate-900">
+                {order.user?.name ?? order.customerName ?? 'Client COD'}
+              </p>
+              {order.user?.email && <p>{order.user.email}</p>}
+              {(order.user?.phone || order.customerPhone) && (
+                <p>{order.user?.phone ?? order.customerPhone}</p>
+              )}
+              {order.wilayaName && (
+                <p className="text-xs text-slate-500">
+                  {order.wilayaName}
+                  {order.commune ? ` · ${order.commune}` : ''}
+                  {order.deliveryType ? ` (${order.deliveryType})` : ''}
+                </p>
+              )}
             </div>
           </Card>
 

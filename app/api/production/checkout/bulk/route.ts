@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma/client'
 import { getAvailableQtyMap } from '@/lib/data/production'
 import type { NextRequest } from 'next/server'
+import { requireAdmin } from '@/lib/auth/requireAdmin'
 
 interface BulkCheckoutEntry {
   product: string
@@ -25,6 +26,8 @@ const rowKey = (r: Pick<Row, 'product' | 'type' | 'item' | 'filamentId'>) =>
   `${r.product}|${r.type ?? ''}|${r.item ?? ''}|${r.filamentId ?? ''}`
 
 export async function POST(request: NextRequest) {
+  const auth = await requireAdmin()
+  if (!auth.ok) return auth.response
   try {
     const body = await request.json()
     const { entries, checkedOutAt, checkedOutBy, notes } = body as {

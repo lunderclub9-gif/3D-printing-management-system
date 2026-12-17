@@ -73,6 +73,11 @@ export default async function AdminOrderDetailPage({ params }: Props) {
             createdAt: order.createdAt,
             deletedAt: order.deletedAt,
             user: order.user,
+            customerName: order.customerName,
+            customerPhone: order.customerPhone,
+            wilayaName: order.wilayaName,
+            commune: order.commune,
+            deliveryType: order.deliveryType,
             address: order.address,
             statusLogs: order.statusLogs,
             items: order.items.map((item) => ({

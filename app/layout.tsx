@@ -3,6 +3,8 @@ import { Plus_Jakarta_Sans } from 'next/font/google'
 import './globals.css'
 import Providers from './providers'
 import PageTracker from '@/components/layout/PageTracker'
+import AdPixels from '@/components/analytics/AdPixels'
+import { getSiteSettings, type PublicSiteSettings } from '@/lib/data/storefront'
 
 const jakarta = Plus_Jakarta_Sans({
   subsets: ['latin'],
@@ -12,25 +14,39 @@ const jakarta = Plus_Jakarta_Sans({
 
 export const metadata: Metadata = {
   title: {
-    default: 'Kai3D | 3D Printing',
-    template: '%s | Kai3D',
+    default: "LUNDER'S 3D STUDIO | Impression 3D & Boutique Algérie",
+    template: "%s | LUNDER'S 3D STUDIO",
   },
   description:
-    'Professional 3D printing management platform — shop, order, and track custom 3D printed products.',
-  keywords: ['3D printing', '3D prints', 'custom 3D', 'Kai3D', 'Philippines'],
-  authors: [{ name: 'Kai3D' }],
+    'Boutique algérienne d’impression 3D haute précision — décoration gaming, accessoires tech, impression sur mesure STL/OBJ/3MF et paiement à la livraison 58 wilayas.',
+  keywords: [
+    'impression 3D Algérie',
+    "Lunder's 3D Studio",
+    'COD 58 wilayas',
+    'impression STL',
+    'PLA PETG',
+  ],
+  authors: [{ name: "LUNDER'S 3D STUDIO" }],
   openGraph: {
     type: 'website',
-    locale: 'en_PH',
-    siteName: 'Kai3D',
+    locale: 'fr_DZ',
+    siteName: "LUNDER'S 3D STUDIO",
   },
 }
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  let settings: PublicSiteSettings | undefined
+  try {
+    settings = await getSiteSettings()
+  } catch {
+    settings = undefined
+  }
+
   return (
-    <html lang="en" className={`${jakarta.variable} h-full`}>
-      <body className="flex min-h-full flex-col antialiased">
-        <Providers>
+    <html lang="fr" className={`${jakarta.variable} dark h-full`}>
+      <body className="flex min-h-full flex-col bg-[#09090B] text-zinc-100 antialiased">
+        <AdPixels metaPixelId={settings?.metaPixelId} tiktokPixelId={settings?.tiktokPixelId} />
+        <Providers siteSettings={settings}>
           <PageTracker />
           {children}
         </Providers>
