@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useState, useEffect, useSyncExternalStore } from 'react'
-import { ShoppingCart, Menu, X, Box, Search, PackageCheck, Sparkles } from 'lucide-react'
+import { ShoppingCart, Menu, X, Search, PackageCheck, Sparkles } from 'lucide-react'
 import { useCartStore } from '@/stores/cart.store'
 import { useSiteSettings } from '@/app/providers'
 import { cn } from '@/lib/utils/cn'
@@ -57,12 +57,15 @@ export default function Navbar() {
         <nav className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
           {/* Brand */}
           <Link href="/" className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-blue-500/40 bg-blue-500/10 text-[#3B82F6]">
-              <Box className="h-5 w-5" />
-            </div>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/images/lunder-logo.png"
+              alt="Lunder's 3D Studio"
+              className="h-10 w-10 rounded-full object-cover ring-1 ring-[#EF4444]/40"
+            />
             <div className="leading-none">
               <span className="text-base font-extrabold tracking-tight text-white sm:text-lg">
-                LUNDER&apos;S <span className="text-[#3B82F6]">3D</span>
+                LUNDER&apos;S <span className="text-[#EF4444]">3D</span>
               </span>
               <span className="block text-[10px] font-semibold tracking-[0.2em] text-zinc-400 uppercase">
                 STUDIO ALGÉRIE

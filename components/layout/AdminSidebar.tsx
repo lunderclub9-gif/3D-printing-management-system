@@ -104,12 +104,15 @@ export default function AdminSidebar({
             onClick={onCloseMobile}
             className="flex items-center gap-2.5"
           >
-            <div className="flex h-8 w-8 items-center justify-center rounded-xl border border-blue-500/40 bg-blue-500/15 text-[#3B82F6]">
-              <Box className="h-4 w-4" />
-            </div>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/images/lunder-logo.png"
+              alt="Lunder's 3D Studio"
+              className="h-9 w-9 rounded-full object-cover ring-1 ring-[#EF4444]/40"
+            />
             <div className="leading-none">
               <span className="text-sm font-extrabold text-white">
-                LUNDER&apos;S <span className="text-[#3B82F6]">3D</span>
+                LUNDER&apos;S <span className="text-[#EF4444]">3D</span>
               </span>
               <span className="block text-[9px] font-bold tracking-widest text-zinc-400 uppercase">
                 ADMIN STUDIO

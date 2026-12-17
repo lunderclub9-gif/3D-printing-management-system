@@ -5,21 +5,30 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
   return (
     <div className="flex min-h-screen flex-col bg-[#1A1A1A]">
       {/* Header */}
-      <header className="border-b border-white/10 px-6 py-4">
-        <Link href="/" className="flex w-fit items-center gap-2">
-          <Image src="/images/logo.svg" alt="KAI3D" width={36} height={36} priority />
-          <span className="text-lg font-bold text-white">
-            KAI<span className="text-[#6EC30B]">3D</span>
+      <header className="border-b border-white/10 bg-[#09090B] px-6 py-4">
+        <Link href="/" className="flex w-fit items-center gap-2.5">
+          <Image
+            src="/images/lunder-logo.png"
+            alt="LUNDER'S 3D STUDIO"
+            width={40}
+            height={40}
+            className="rounded-full ring-1 ring-[#EF4444]/40"
+            priority
+          />
+          <span className="text-lg font-extrabold tracking-tight text-white">
+            LUNDER&apos;S <span className="text-[#EF4444]">3D STUDIO</span>
           </span>
         </Link>
       </header>
 
       {/* Centered content */}
-      <main className="flex flex-1 items-center justify-center px-4 py-12">{children}</main>
+      <main className="flex flex-1 items-center justify-center bg-[#09090B] px-4 py-12">
+        {children}
+      </main>
 
       {/* Footer */}
-      <footer className="border-t border-white/10 py-4 text-center text-sm text-slate-500">
-        © {new Date().getFullYear()} KAI3D. All rights reserved.
+      <footer className="border-t border-white/10 bg-[#09090B] py-4 text-center text-sm text-zinc-500">
+        © {new Date().getFullYear()} LUNDER&apos;S 3D STUDIO. Tous droits réservés.
       </footer>
     </div>
   )

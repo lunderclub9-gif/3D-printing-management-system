@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { Box, MapPin, Phone, ShieldCheck } from 'lucide-react'
+import { MapPin, Phone, ShieldCheck } from 'lucide-react'
 import { FaInstagram, FaTiktok, FaWhatsapp } from 'react-icons/fa'
 import { useSiteSettings } from '@/app/providers'
 
@@ -15,11 +15,14 @@ export default function Footer() {
         <div className="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-4">
           <div className="lg:col-span-2">
             <Link href="/" className="inline-flex items-center gap-2.5">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-blue-500/40 bg-blue-500/10 text-[#3B82F6]">
-                <Box className="h-5 w-5" />
-              </div>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/images/lunder-logo.png"
+                alt="Lunder's 3D Studio"
+                className="h-10 w-10 rounded-full object-cover ring-1 ring-[#EF4444]/40"
+              />
               <span className="text-lg font-extrabold tracking-tight text-white">
-                LUNDER&apos;S <span className="text-[#3B82F6]">3D STUDIO</span>
+                LUNDER&apos;S <span className="text-[#EF4444]">3D STUDIO</span>
               </span>
             </Link>
             <p className="mt-3 max-w-md text-sm leading-relaxed text-zinc-400">
