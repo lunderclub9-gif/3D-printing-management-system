@@ -35,6 +35,7 @@ const ecommerceTabs = [
   },
   { tab: 'orders', href: '/admin/dashboard?tab=orders', icon: ShoppingBag, label: 'Commandes COD' },
   { tab: 'quotes', href: '/admin/dashboard?tab=quotes', icon: Box, label: 'Devis Sur Mesure' },
+  { tab: 'labels', href: '/admin/dashboard?tab=labels', icon: Printer, label: 'Bons de livraison' },
   {
     tab: 'products',
     href: '/admin/dashboard?tab=products',

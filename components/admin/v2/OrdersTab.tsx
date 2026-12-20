@@ -1,12 +1,12 @@
 'use client'
 
 import { useCallback, useEffect, useState } from 'react'
-import { Download, Phone, Search, Save, RefreshCw } from 'lucide-react'
+import { Download, Phone, Search, Save, RefreshCw, Printer } from 'lucide-react'
 import { FaWhatsapp } from 'react-icons/fa'
 import { formatCurrency, formatDate } from '@/lib/utils/format'
 import { ALGERIA_WILAYAS } from '@/lib/data/algeria-wilayas'
 
-interface AdminOrder {
+export interface AdminOrder {
   id: string
   orderNumber: string
   status: string
@@ -80,7 +80,11 @@ function statusClass(status: string) {
   )
 }
 
-export default function OrdersTab() {
+export default function OrdersTab({
+  onPrintOrder,
+}: {
+  onPrintOrder?: (order: AdminOrder) => void
+}) {
   const [orders, setOrders] = useState<AdminOrder[]>([])
   const [loading, setLoading] = useState(true)
   const [selected, setSelected] = useState<AdminOrder | null>(null)
@@ -311,6 +315,18 @@ export default function OrdersTab() {
                         {formatCurrency(order.total)}
                       </p>
                       <p className="text-[11px] text-zinc-500">{formatDate(order.createdAt)}</p>
+                      {onPrintOrder && (
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            onPrintOrder(order)
+                          }}
+                          className="mt-2 inline-flex items-center gap-1 rounded-lg border border-white/15 bg-[#09090B] px-2.5 py-1 text-[11px] font-bold text-zinc-200 transition hover:border-[#3B82F6] hover:bg-[#3B82F6]/15 hover:text-white"
+                        >
+                          🖨️ Imprimer bon
+                        </button>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -335,6 +351,15 @@ export default function OrdersTab() {
                   <p className="text-xs text-zinc-400">{formatDate(selected.createdAt)}</p>
                 </div>
                 <div className="flex flex-wrap gap-2">
+                  {onPrintOrder && (
+                    <button
+                      type="button"
+                      onClick={() => onPrintOrder(selected)}
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-blue-500/40 bg-[#3B82F6]/15 px-3 py-2 text-xs font-bold text-[#93C5FD] transition hover:bg-[#3B82F6] hover:text-white"
+                    >
+                      <Printer className="h-3.5 w-3.5" /> Imprimer bon
+                    </button>
+                  )}
                   {selected.customerPhone && (
                     <>
                       <a

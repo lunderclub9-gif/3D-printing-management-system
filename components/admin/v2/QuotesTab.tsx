@@ -1,12 +1,12 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { Download, Eye, Save, RefreshCw } from 'lucide-react'
+import { Download, Eye, Save, RefreshCw, Printer } from 'lucide-react'
 import { FaWhatsapp } from 'react-icons/fa'
 import ModelViewer3D from '@/components/3d/ModelViewer3D'
 import { formatCurrency, formatDate } from '@/lib/utils/format'
 
-interface AdminQuote {
+export interface AdminQuote {
   id: string
   quoteCode: string
   customerName: string
@@ -38,7 +38,11 @@ const QUOTE_STATUSES = [
   { value: 'CANCELLED', label: 'Annulé' },
 ]
 
-export default function QuotesTab() {
+export default function QuotesTab({
+  onPrintQuote,
+}: {
+  onPrintQuote?: (quote: AdminQuote) => void
+}) {
   const [quotes, setQuotes] = useState<AdminQuote[]>([])
   const [selected, setSelected] = useState<AdminQuote | null>(null)
   const [loading, setLoading] = useState(true)
@@ -186,6 +190,18 @@ export default function QuotesTab() {
                           : 'À chiffrer'}
                     </p>
                     <p className="text-[10px] text-zinc-500">{formatDate(q.createdAt)}</p>
+                    {onPrintQuote && (
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          onPrintQuote(q)
+                        }}
+                        className="mt-2 inline-flex items-center gap-1 rounded-lg border border-white/15 bg-[#09090B] px-2 py-1 text-[10px] font-bold text-zinc-200 transition hover:border-[#3B82F6] hover:bg-[#3B82F6]/15 hover:text-white"
+                      >
+                        🖨️ Imprimer bon
+                      </button>
+                    )}
                   </div>
                 </div>
               </div>
@@ -214,6 +230,15 @@ export default function QuotesTab() {
                   </p>
                 </div>
                 <div className="flex flex-wrap gap-2">
+                  {onPrintQuote && (
+                    <button
+                      type="button"
+                      onClick={() => onPrintQuote(selected)}
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-blue-500/40 bg-[#3B82F6]/15 px-3 py-2 text-xs font-bold text-[#93C5FD] transition hover:bg-[#3B82F6] hover:text-white"
+                    >
+                      <Printer className="h-3.5 w-3.5" /> Imprimer bon
+                    </button>
+                  )}
                   <a
                     href={`/api/admin/quotes/${selected.id}/file?download=1`}
                     className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-[#09090B] px-3 py-2 text-xs font-bold text-white hover:bg-white/10"
