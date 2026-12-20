@@ -1,7 +1,19 @@
 'use client'
 
 import { useCallback, useEffect, useState } from 'react'
-import { Download, Phone, Search, Save, RefreshCw, Printer } from 'lucide-react'
+import {
+  Download,
+  Phone,
+  Search,
+  Save,
+  RefreshCw,
+  Printer,
+  Trash2,
+  AlertTriangle,
+  CheckCircle2,
+  X,
+  Loader2,
+} from 'lucide-react'
 import { FaWhatsapp } from 'react-icons/fa'
 import { formatCurrency, formatDate } from '@/lib/utils/format'
 import { ALGERIA_WILAYAS } from '@/lib/data/algeria-wilayas'
@@ -98,6 +110,83 @@ export default function OrdersTab({
   const [trackingInput, setTrackingInput] = useState('')
   const [internalNoteInput, setInternalNoteInput] = useState('')
   const [savingId, setSavingId] = useState<string | null>(null)
+  const [deleteTarget, setDeleteTarget] = useState<AdminOrder | null>(null)
+  const [deleting, setDeleting] = useState(false)
+  const [deleteError, setDeleteError] = useState<string | null>(null)
+  const [toast, setToast] = useState<{
+    type: 'success' | 'error'
+    message: string
+    detail?: string
+  } | null>(null)
+
+  useEffect(() => {
+    if (!toast) return
+    const timer = setTimeout(() => setToast(null), 4000)
+    return () => clearTimeout(timer)
+  }, [toast])
+
+  useEffect(() => {
+    if (!deleteTarget) return
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !deleting) {
+        setDeleteTarget(null)
+        setDeleteError(null)
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [deleteTarget, deleting])
+
+  const requestDelete = (order: AdminOrder) => {
+    setDeleteError(null)
+    setDeleteTarget(order)
+  }
+
+  const confirmDelete = async () => {
+    if (!deleteTarget || deleting) return
+    setDeleting(true)
+    setDeleteError(null)
+
+    try {
+      const res = await fetch(`/api/admin/orders/${encodeURIComponent(deleteTarget.id)}`, {
+        method: 'DELETE',
+      })
+      const json = (await res.json().catch(() => null)) as {
+        success?: boolean
+        error?: string
+      } | null
+
+      if (!res.ok || !json?.success) {
+        const errMsg = json?.error || 'Impossible de supprimer la commande.'
+        setDeleteError(errMsg)
+        setToast({ type: 'error', message: 'Échec de la suppression', detail: errMsg })
+        return
+      }
+
+      const deletedId = deleteTarget.id
+      const deletedNumber = deleteTarget.orderNumber
+      const remaining = orders.filter((o) => o.id !== deletedId)
+      setOrders(remaining)
+      if (selected?.id === deletedId) {
+        const nextSel = remaining[0] ?? null
+        setSelected(nextSel)
+        setTrackingInput(nextSel?.trackingNumber ?? '')
+        setInternalNoteInput(nextSel?.internalNote ?? '')
+      }
+      setDeleteTarget(null)
+      setToast({
+        type: 'success',
+        message: 'Commande supprimée',
+        detail: deletedNumber,
+      })
+    } catch {
+      const errMsg = 'Erreur réseau lors de la suppression de la commande.'
+      setDeleteError(errMsg)
+      setToast({ type: 'error', message: 'Échec de la suppression', detail: errMsg })
+    } finally {
+      setDeleting(false)
+    }
+  }
 
   const selectOrder = (order: AdminOrder) => {
     setSelected(order)
@@ -315,18 +404,32 @@ export default function OrdersTab({
                         {formatCurrency(order.total)}
                       </p>
                       <p className="text-[11px] text-zinc-500">{formatDate(order.createdAt)}</p>
-                      {onPrintOrder && (
+                      <div className="mt-2 flex items-center justify-end gap-1.5">
+                        {onPrintOrder && (
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation()
+                              onPrintOrder(order)
+                            }}
+                            className="inline-flex h-7 items-center gap-1 rounded-lg border border-white/15 bg-[#09090B] px-2.5 text-[11px] font-bold text-zinc-200 transition hover:border-[#3B82F6] hover:bg-[#3B82F6]/15 hover:text-white"
+                          >
+                            🖨️ Imprimer bon
+                          </button>
+                        )}
                         <button
                           type="button"
                           onClick={(e) => {
                             e.stopPropagation()
-                            onPrintOrder(order)
+                            requestDelete(order)
                           }}
-                          className="mt-2 inline-flex items-center gap-1 rounded-lg border border-white/15 bg-[#09090B] px-2.5 py-1 text-[11px] font-bold text-zinc-200 transition hover:border-[#3B82F6] hover:bg-[#3B82F6]/15 hover:text-white"
+                          title="Supprimer la commande"
+                          aria-label={`Supprimer la commande ${order.orderNumber}`}
+                          className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-red-500/25 bg-[#09090B] text-red-400/80 transition hover:border-[#EF4444] hover:bg-red-500/15 hover:text-[#EF4444]"
                         >
-                          🖨️ Imprimer bon
+                          <Trash2 className="h-3.5 w-3.5" />
                         </button>
-                      )}
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -378,6 +481,15 @@ export default function OrdersTab({
                       </a>
                     </>
                   )}
+                  <button
+                    type="button"
+                    onClick={() => requestDelete(selected)}
+                    title="Supprimer la commande"
+                    aria-label={`Supprimer la commande ${selected.orderNumber}`}
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs font-bold text-red-400 transition hover:border-[#EF4444] hover:bg-[#EF4444] hover:text-white"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" /> Supprimer
+                  </button>
                 </div>
               </div>
 
@@ -526,6 +638,145 @@ export default function OrdersTab({
           )}
         </div>
       </div>
+
+      {/* Confirmation Modal (Dark Studio) */}
+      {deleteTarget && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="delete-order-modal-title"
+          onClick={() => {
+            if (!deleting) {
+              setDeleteTarget(null)
+              setDeleteError(null)
+            }
+          }}
+        >
+          <div
+            className="w-full max-w-md rounded-2xl border border-white/[0.1] bg-[#111114] p-6 text-zinc-100 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-red-500/30 bg-red-500/15 text-[#EF4444]">
+                  <AlertTriangle className="h-5 w-5" />
+                </div>
+                <div>
+                  <h3 id="delete-order-modal-title" className="text-base font-extrabold text-white">
+                    Supprimer la commande ?
+                  </h3>
+                  <p className="text-xs text-zinc-400">Action irréversible</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                disabled={deleting}
+                onClick={() => {
+                  setDeleteTarget(null)
+                  setDeleteError(null)
+                }}
+                aria-label="Fermer"
+                className="rounded-lg p-1.5 text-zinc-400 hover:bg-white/10 hover:text-white disabled:opacity-50"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="mt-4 space-y-2 rounded-xl border border-white/[0.08] bg-[#09090B] p-3.5 text-xs">
+              <div className="flex justify-between gap-2">
+                <span className="text-zinc-400">Commande</span>
+                <span className="font-mono font-black text-[#3B82F6]">
+                  {deleteTarget.orderNumber}
+                </span>
+              </div>
+              <div className="flex justify-between gap-2">
+                <span className="text-zinc-400">ID base</span>
+                <span className="font-mono text-[11px] text-zinc-300">{deleteTarget.id}</span>
+              </div>
+              <div className="flex justify-between gap-2">
+                <span className="text-zinc-400">Client</span>
+                <span className="font-semibold text-white">{deleteTarget.customerName}</span>
+              </div>
+            </div>
+
+            <p className="mt-3 text-xs leading-relaxed text-zinc-300">
+              Cette action est <strong className="text-[#EF4444]">irréversible</strong>. La commande{' '}
+              <span className="font-mono font-bold text-white">{deleteTarget.orderNumber}</span> et
+              toutes ses lignes associées seront définitivement supprimées.
+            </p>
+
+            {deleteError && (
+              <div
+                role="alert"
+                className="mt-3 rounded-xl border border-red-500/40 bg-red-500/15 px-3 py-2 text-xs font-medium text-red-300"
+              >
+                {deleteError}
+              </div>
+            )}
+
+            <div className="mt-5 flex items-center justify-end gap-2.5">
+              <button
+                type="button"
+                disabled={deleting}
+                onClick={() => {
+                  setDeleteTarget(null)
+                  setDeleteError(null)
+                }}
+                className="rounded-xl border border-white/10 bg-[#09090B] px-4 py-2.5 text-xs font-bold text-zinc-300 transition hover:bg-white/5 hover:text-white disabled:opacity-50"
+              >
+                Annuler
+              </button>
+              <button
+                type="button"
+                disabled={deleting}
+                onClick={confirmDelete}
+                className="inline-flex items-center gap-2 rounded-xl bg-[#EF4444] px-4 py-2.5 text-xs font-extrabold text-white shadow-sm shadow-red-500/25 transition hover:bg-red-500 disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {deleting ? (
+                  <>
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" /> Suppression...
+                  </>
+                ) : (
+                  <>
+                    <Trash2 className="h-3.5 w-3.5" /> Supprimer définitivement
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Toast feedback */}
+      {toast && (
+        <div
+          role={toast.type === 'error' ? 'alert' : 'status'}
+          className={`fixed right-4 bottom-4 z-50 flex items-center gap-3 rounded-2xl border px-4 py-3 text-xs shadow-2xl ${
+            toast.type === 'success'
+              ? 'border-emerald-500/40 bg-[#111114] text-emerald-300'
+              : 'border-red-500/40 bg-[#111114] text-red-300'
+          }`}
+        >
+          {toast.type === 'success' ? (
+            <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" />
+          ) : (
+            <AlertTriangle className="h-4 w-4 shrink-0 text-[#EF4444]" />
+          )}
+          <div>
+            <p className="font-bold text-white">{toast.message}</p>
+            {toast.detail && <p className="text-[11px] opacity-85">{toast.detail}</p>}
+          </div>
+          <button
+            type="button"
+            onClick={() => setToast(null)}
+            aria-label="Fermer la notification"
+            className="ml-1 rounded-lg p-1 text-zinc-400 hover:bg-white/10 hover:text-white"
+          >
+            <X className="h-3.5 w-3.5" />
+          </button>
+        </div>
+      )}
     </div>
   )
 }
